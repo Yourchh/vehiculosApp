@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Vehículos Escolares</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .container { max-width: 960px; }
+        .card { margin-bottom: 1.5rem; }
+        .card-header { font-weight: bold; }
+        #resultados {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap; /* Para mostrar JSON formateado */
+        }
+        .form-label { font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <h1 class="text-center mb-4">Sistema de Control Vehicular</h1>
+
+        <!-- Fila de Formularios -->
+        <div class="row">
+
+            <!-- Columna 1: Registrar Vehículo y Mantenimiento -->
+            <div class="col-md-6">
+                <!-- Formulario: Registrar Vehículo -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        Registrar Nuevo Vehículo
+                    </div>
+                    <div class="card-body">
+                        <form id="form-vehiculo">
+                            <div class="mb-3">
+                                <label for="placas" class="form-label">Placas</label>
+                                <input type="text" class="form-control" id="placas" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="modelo" class="form-label">Modelo (Ej: Nissan Tsuru 2010)</label>
+                                <input type="text" class="form-control" id="modelo" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="conductor" class="form-label">Conductor Asignado</label>
+                                <input type="text" class="form-control" id="conductor">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Guardar Vehículo</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Formulario: Registrar Mantenimiento -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        Registrar Mantenimiento
+                    </div>
+                    <div class="card-body">
+                        <form id="form-mantenimiento">
+                            <div class="mb-3">
+                                <label for="maint-vehiculo-id" class="form-label">ID del Vehículo</label>
+                                <select class="form-select" id="maint-vehiculo-id" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="maint-fecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="maint-fecha" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="maint-tipo" class="form-label">Tipo de Mantenimiento</label>
+                                <input type="text" class="form-control" id="maint-tipo" placeholder="Ej: Cambio de aceite" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="maint-costo" class="form-label">Costo ($)</label>
+                                <input type="number" step="0.01" class="form-control" id="maint-costo" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="maint-obs" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="maint-obs" rows="2"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">Guardar Mantenimiento</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 2: Registrar Viaje y Consultas -->
+            <div class="col-md-6">
+                <!-- Formulario: Registrar Viaje -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        Registrar Nuevo Viaje
+                    </div>
+                    <div class="card-body">
+                        <form id="form-viaje">
+                            <div class="mb-3">
+                                <label for="viaje-vehiculo-id" class="form-label">ID del Vehículo</label>
+                                <!-- Este select se poblará dinámicamente -->
+                                <select class="form-select" id="viaje-vehiculo-id" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="viaje-fecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="viaje-fecha" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="viaje-destino" class="form-label">Destino</label>
+                                <input type="text" class="form-control" id="viaje-destino" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label for="km-inicial" class="form-label">Km Inicial</label>
+                                    <input type="number" class="form-control" id="km-inicial" required>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="km-final" class="form-label">Km Final</label>
+                                    <input type="number" class="form-control" id="km-final" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="combustible" class="form-label">Combustible Usado (Litros)</label>
+                                <input type="number" step="0.01" class="form-control" id="combustible">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Guardar Viaje</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Controles de Consulta -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-dark">
+                        Consultas y Reportes
+                    </div>
+                    <div class="card-body">
+                        <button id="btn-listar-vehiculos" class="btn btn-info w-100 mb-3">Listar Todos los Vehículos</button>
+                        <button id="btn-reporte-general" class="btn btn-secondary w-100 mb-3">Ver Reporte General</button>
+                        
+                        <hr>
+                        <label for="consulta-viajes-id" class="form-label">Consultar Viajes por Vehículo:</label>
+                        <div class="input-group">
+                            <select class="form-select" id="consulta-viajes-id" required>
+                                <option value="">Seleccione un vehículo...</option>
+                            </select>
+                            <button id="btn-consultar-viajes" class="btn btn-outline-info">Consultar</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Fila de Resultados -->
+        <div class="row">
+            <div class="col">
+                <h3 class="mt-4">Resultados de la API</h3>
+                <!-- Aquí se mostrarán las respuestas de la API -->
+                <div id="resultados">
+                    Esperando consultas...
+                </div>
+                <div id="error-msg" class="text-danger mt-2"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Nuestro JavaScript -->
+    <script>
+        // URLs de la API
+        const API_VEHICULOS = '/api/vehiculos';
+        const API_VIAJES = '/api/viajes';
+        const API_MANTENIMIENTOS = '/api/mantenimientos';
+        const API_REPORTES = '/api/reportes';
+
+        // Elementos del DOM
+        const formVehiculo = document.getElementById('form-vehiculo');
+        const formViaje = document.getElementById('form-viaje');
+        const formMantenimiento = document.getElementById('form-mantenimiento');
+        
+        const btnListarVehiculos = document.getElementById('btn-listar-vehiculos');
+        const btnReporteGeneral = document.getElementById('btn-reporte-general');
+        const btnConsultarViajes = document.getElementById('btn-consultar-viajes');
+
+        const selectViajeVehiculo = document.getElementById('viaje-vehiculo-id');
+        const selectMaintVehiculo = document.getElementById('maint-vehiculo-id');
+        const selectConsultaVehiculo = document.getElementById('consulta-viajes-id');
+        
+        const divResultados = document.getElementById('resultados');
+        const divError = document.getElementById('error-msg');
+
+        /**
+         * Función auxiliar para mostrar resultados en el panel
+         */
+        function mostrarResultados(data) {
+            divError.textContent = ''; // Limpiar errores previos
+            try {
+                // Formatear el JSON para mejor lectura
+                divResultados.textContent = JSON.stringify(data, null, 2);
+            } catch (e) {
+                divResultados.textContent = data;
+            }
+        }
+
+        /**
+         * Función auxiliar para mostrar errores
+         */
+        function mostrarError(errorMsg) {
+            divError.textContent = `Error: ${errorMsg}`;
+            divResultados.textContent = 'Ocurrió un error.';
+        }
+
+        /**
+         * Función auxiliar para llamadas a la API (Fetch)
+         * @param {string} url - La URL del endpoint
+         * @param {object} options - Opciones para fetch (method, headers, body)
+         */
+        async function llamarAPI(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    // Si la respuesta no es OK, mostrar el error de la API
+                    throw new Error(data.error || `Error ${response.status}`);
+                }
+                
+                return data;
+            } catch (error) {
+                mostrarError(error.message);
+                return null; // Devolver null en caso de error
+            }
+        }
+
+        /**
+         * Poblar los <select> de vehículos
+         */
+        async function poblarSelectsVehiculos() {
+            const vehiculos = await llamarAPI(API_VEHICULOS);
+            if (!vehiculos) return;
+
+            // Limpiar selects
+            selectViajeVehiculo.innerHTML = '<option value="">Seleccione...</option>';
+            selectMaintVehiculo.innerHTML = '<option value="">Seleccione...</option>';
+            selectConsultaVehiculo.innerHTML = '<option value="">Seleccione...</option>';
+
+            // Poblar
+            vehiculos.forEach(v => {
+                const option = `<option value="${v.id}">${v.id} - ${v.placas} (${v.modelo})</option>`;
+                selectViajeVehiculo.innerHTML += option;
+                selectMaintVehiculo.innerHTML += option;
+                selectConsultaVehiculo.innerHTML += option;
+            });
+        }
+
+        // --- Manejadores de Eventos (Formularios) ---
+
+        // 1. Registrar Vehículo
+        formVehiculo.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                placas: document.getElementById('placas').value,
+                modelo: document.getElementById('modelo').value,
+                conductor_asignado: document.getElementById('conductor').value
+            };
+            
+            const resultado = await llamarAPI(API_VEHICULOS, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (resultado) {
+                mostrarResultados({ status: 'Vehículo registrado', data: resultado });
+                formVehiculo.reset(); // Limpiar formulario
+                poblarSelectsVehiculos(); // Actualizar listas desplegables
+            }
+        });
+
+        // 2. Registrar Viaje
+        formViaje.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                vehiculo_id: document.getElementById('viaje-vehiculo-id').value,
+                fecha: document.getElementById('viaje-fecha').value,
+                destino: document.getElementById('viaje-destino').value,
+                km_inicial: document.getElementById('km-inicial').value,
+                km_final: document.getElementById('km-final').value,
+                combustible_usado: document.getElementById('combustible').value || null
+            };
+
+            const resultado = await llamarAPI(API_VIAJES, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+             if (resultado) {
+                mostrarResultados({ status: 'Viaje registrado', data: resultado });
+                formViaje.reset();
+            }
+        });
+
+        // 3. Registrar Mantenimiento
+        formMantenimiento.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                vehiculo_id: document.getElementById('maint-vehiculo-id').value,
+                fecha: document.getElementById('maint-fecha').value,
+                tipo: document.getElementById('maint-tipo').value,
+                costo: document.getElementById('maint-costo').value,
+                observaciones: document.getElementById('maint-obs').value
+            };
+
+            const resultado = await llamarAPI(API_MANTENIMIENTOS, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+             if (resultado) {
+                mostrarResultados({ status: 'Mantenimiento registrado', data: resultado });
+                formMantenimiento.reset();
+            }
+        });
+
+
+        // --- Manejadores de Eventos (Botones de Consulta) ---
+
+        // 1. Listar Vehículos
+        btnListarVehiculos.addEventListener('click', async () => {
+            const data = await llamarAPI(API_VEHICULOS);
+            if(data) mostrarResultados(data);
+        });
+
+        // 2. Reporte General
+        btnReporteGeneral.addEventListener('click', async () => {
+            const data = await llamarAPI(API_REPORTES);
+            if(data) mostrarResultados(data);
+        });
+
+        // 3. Consultar Viajes por Vehículo
+        btnConsultarViajes.addEventListener('click', async () => {
+            const vehiculoId = selectConsultaVehiculo.value;
+            if (!vehiculoId) {
+                mostrarError('Por favor, seleccione un vehículo.');
+                return;
+            }
+            
+            const data = await llamarAPI(`${API_VIAJES}/${vehiculoId}`);
+            if(data) mostrarResultados(data);
+        });
+
+
+        // --- Inicialización ---
+        // Al cargar la página, poblar los selects de vehículos
+        document.addEventListener('DOMContentLoaded', () => {
+            poblarSelectsVehiculos();
+        });
+
+    </script>
+</body>
+</html>
